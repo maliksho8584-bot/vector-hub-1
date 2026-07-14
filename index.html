@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vector Hub - VH</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== THEMES ===== */
+        .theme-cool { background-color: #0f172a; color: #cbd5e1; }
+        .theme-cool .card { background-color: #1e293b; border-color: #334155; }
+        .theme-light { background-color: #f8fafc; color: #0f172a; }
+        .theme-light .card { background-color: #ffffff; border-color: #e2e8f0; }
+        .theme-dark { background-color: #000000; color: #ffffff; }
+        .theme-dark .card { background-color: #111111; border-color: #222222; }
+
+        /* ===== AUTH SCREEN ANIMATIONS ===== */
+        @keyframes authFadeIn {
+            from { opacity: 0; transform: translateY(32px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0)    scale(1); }
+        }
+        @keyframes logoSpin {
+            0%   { transform: rotateY(0deg) scale(0.8); opacity: 0; }
+            60%  { transform: rotateY(20deg) scale(1.05); opacity: 1; }
+            100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+        }
+        @keyframes titleSlide {
+            from { opacity: 0; letter-spacing: 0.5em; }
+            to   { opacity: 1; letter-spacing: 0.15em; }
+        }
+        @keyframes formFieldIn {
+            from { opacity: 0; transform: translateX(-16px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .auth-card  { animation: authFadeIn 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+        .auth-logo  { animation: logoSpin 0.7s ease-out 0.1s both; }
+        .auth-title { animation: titleSlide 0.6s ease-out 0.2s both; }
+        .auth-subtitle { animation: authFadeIn 0.5s ease 0.35s both; }
+        .auth-tabs  { animation: authFadeIn 0.5s ease 0.4s both; }
+        .form-field-anim { animation: formFieldIn 0.4s ease both; }
+        .form-field-anim:nth-child(1) { animation-delay: 0.45s; }
+        .form-field-anim:nth-child(2) { animation-delay: 0.55s; }
+        .form-field-anim:nth-child(3) { animation-delay: 0.65s; }
+        .form-field-anim:nth-child(4) { animation-delay: 0.75s; }
+        .form-field-anim:nth-child(5) { animation-delay: 0.85s; }
+
+        /* ===== DASHBOARD ANIMATIONS ===== */
+        @keyframes dashSlideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes headerSlide {
+            from { opacity: 0; transform: translateY(-100%); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes cardStagger {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0)    scale(1); }
+        }
+        @keyframes vipPulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.3); }
+            50%      { box-shadow: 0 0 0 8px rgba(245,158,11,0); }
+        }
+        @keyframes wa-bounce {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.08); }
+        }
+
+        .dash-animate  { animation: dashSlideIn 0.45s ease both; }
+        .header-animate{ animation: headerSlide 0.4s ease both; }
+        .stagger-1 { animation: cardStagger 0.4s ease 0.05s both; }
+        .stagger-2 { animation: cardStagger 0.4s ease 0.12s both; }
+        .stagger-3 { animation: cardStagger 0.4s ease 0.19s both; }
+        .stagger-4 { animation: cardStagger 0.4s ease 0.26s both; }
+        .vip-btn-pulse { animation: vipPulse 2s infinite; }
+        .wa-anim       { animation: wa-bounce 2.5s ease-in-out infinite; }
+
+        /* ===== ACCORDION TAB SYSTEM ===== */
+        .tab-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.38s cubic-bezier(0.4,0,0.2,1),
+                        opacity 0.3s ease,
+                        padding 0.3s ease;
+            opacity: 0;
+        }
+        .tab-body.tab-open { max-height: 900px; opacity: 1; }
+        .tab-chevron { transition: transform 0.3s ease; }
+        .tab-btn.active .tab-chevron { transform: rotate(180deg); }
+        .tab-btn.active {
+            background: rgba(6,182,212,0.12);
+            border-color: rgba(6,182,212,0.4) !important;
+            color: #22d3ee;
+        }
+
+        /* ===== FILE CARD HOVER ===== */
+        .file-card-hover {
+            transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s ease;
+        }
+        .file-card-hover:hover {
+            transform: translateY(-4px) scale(1.025);
+            box-shadow: 0 8px 24px rgba(6,182,212,0.18);
+        }
+
+        /* ===== SUPPORT CHAT FLOAT IN ===== */
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.92); }
+            to   { opacity: 1; transform: translateY(0)    scale(1); }
+        }
+        .chat-float-in { animation: floatIn 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+
+        /* ===== SUPPORT BTN PING ===== */
+        @keyframes pingRing {
+            0%   { box-shadow: 0 0 0 0 rgba(6,182,212,0.5); }
+            70%  { box-shadow: 0 0 0 10px rgba(6,182,212,0); }
+            100% { box-shadow: 0 0 0 0 rgba(6,182,212,0); }
+        }
+        .support-fab { animation: pingRing 2s ease-out infinite; }
+
+        input:focus, select:focus, textarea:focus {
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+    </style>
+</head>
+<body class="theme-cool min-h-screen font-sans transition-colors duration-300">
+
+    <!-- ================= AUTH SCREEN ================= -->
+    <div id="auth-screen" class="fixed inset-0 flex items-center justify-center bg-slate-950 z-50 overflow-y-auto py-6">
+        <div class="fixed top-0 left-1/4 w-72 h-72 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(6,182,212,0.08),transparent 70%)"></div>
+        <div class="fixed bottom-0 right-1/4 w-96 h-96 rounded-full pointer-events-none" style="background:radial-gradient(circle,rgba(99,102,241,0.07),transparent 70%)"></div>
+
+        <div class="auth-card bg-slate-900 p-8 rounded-2xl shadow-2xl w-full max-w-md mx-4 border border-slate-800 text-slate-200">
+            <div class="auth-logo w-14 h-14 mx-auto bg-cyan-500 text-slate-950 font-black rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-cyan-500/30 mb-4">VH</div>
+            <h1 class="auth-title text-3xl font-black text-center tracking-wider text-cyan-400 mb-1">VECTOR HUB</h1>
+            <p class="auth-subtitle text-center text-sm text-slate-400 mb-6 font-semibold">BECOME A MEMBER</p>
+
+            <!-- Mode toggle -->
+            <div class="auth-tabs flex gap-3 mb-6">
+                <button onclick="toggleAuthMode('login')" id="btn-login-mode"
+                    class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all">
+                    <i class="fa-solid fa-right-to-bracket mr-1"></i> Login
+                </button>
+                <button onclick="toggleAuthMode('register')" id="btn-reg-mode"
+                    class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-400 font-bold text-sm transition-all">
+                    <i class="fa-solid fa-user-plus mr-1"></i> Register
+                </button>
+            </div>
+
+            <!-- ── LOGIN FORM ── -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div class="form-field-anim">
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-400">Username</label>
+                    <input type="text" id="login-username" required
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-cyan-500 focus:shadow-[0_0_0_3px_rgba(6,182,212,0.15)] transition-all">
+                </div>
+                <div class="form-field-anim">
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-400">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-pass" required
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 pr-14 text-sm focus:outline-none focus:border-cyan-500 focus:shadow-[0_0_0_3px_rgba(6,182,212,0.15)] transition-all">
+                        <button type="button" onclick="togglePass('login-pass')"
+                            class="absolute right-3 top-2.5 text-slate-500 hover:text-cyan-400 text-xs font-bold uppercase transition-colors">Show</button>
+                    </div>
+                </div>
+                <div class="form-field-anim">
+                    <button type="submit"
+                        class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 py-3 rounded-xl font-black tracking-wider shadow-lg shadow-cyan-500/25 transition-all hover:scale-[1.02] active:scale-[0.98]">
+                        ENTER VAULT
+                    </button>
+                </div>
+            </form>
+
+            <!-- ── REGISTER FORM ── -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                <div class="form-field-anim">
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-400">Full Name</label>
+                    <input type="text" id="reg-name" required
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.12)] transition-all">
+                </div>
+                <div class="form-field-anim">
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-400">Username</label>
+                    <input type="text" id="reg-username" required
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.12)] transition-all">
+                </div>
+                <div class="form-field-anim">
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-400">Password</label>
+                    <div class="relative">
+                        <input type="password" id="reg-pass" required
+                            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 pr-14 text-sm focus:outline-none focus:border-emerald-500 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.12)] transition-all">
+                        <button type="button" onclick="togglePass('reg-pass')"
+                            class="absolute right-3 top-2.5 text-slate-500 hover:text-emerald-400 text-xs font-bold uppercase transition-colors">Show</button>
+                    </div>
+                </div>
+                <div class="form-field-anim">
+                    <label class="block text-xs font-bold uppercase tracking-wider mb-1 text-slate-400">
+                        Captcha: <span id="captcha-num" class="text-amber-400 font-mono tracking-widest text-base ml-2"></span>
+                    </label>
+                    <input type="text" id="reg-captcha" required placeholder="Enter answer above"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.12)] transition-all">
+                </div>
+                <div class="form-field-anim">
+                    <button type="submit"
+                        class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 py-3 rounded-xl font-black tracking-wider shadow-lg shadow-emerald-500/25 transition-all hover:scale-[1.02] active:scale-[0.98]">
+                        CREATE ACCOUNT & LOGIN
+                    </button>
+                </div>
+            </form>
+
+            <!-- WhatsApp quick contact -->
+            <div class="mt-5 pt-4 border-t border-slate-800">
+                <a href="https://wa.me/923197976735" target="_blank"
+                   class="wa-anim flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-all shadow-lg shadow-emerald-900/30">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Contact: 0319-7976735
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN APP ================= -->
+    <div id="main-app" class="hidden pb-24">
+
+        <!-- Header -->
+        <header class="header-animate border-b border-slate-800 px-4 py-3 sticky top-0 bg-slate-950/90 backdrop-blur-md z-40 shadow-sm">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-cyan-500 text-slate-950 font-black px-2.5 py-1.5 rounded-xl text-lg shadow-md shadow-cyan-500/30">VH</div>
+                    <span class="text-lg font-black tracking-wider">VECTOR HUB</span>
+                </div>
+                <div class="flex gap-2.5 items-center">
+                    <a href="https://wa.me/923197976735" target="_blank"
+                       class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl font-bold text-xs transition-all shadow-md">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <span class="hidden sm:inline">0319-7976735</span>
+                    </a>
+                    <button id="admin-entry-btn" onclick="openAdminPanel()"
+                        class="hidden bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow-md transition-all">
+                        Control Panel
+                    </button>
+                    <button onclick="openDashboard()"
+                        class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl font-bold text-sm border border-slate-700 transition-all">
+                        Dashboard
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- AdSense Top -->
+        <div id="adsense-space-top" class="max-w-4xl mx-auto my-4 hidden">
+            <div id="adsense-slot-top"></div>
+        </div>
+
+        <!-- ================= DASHBOARD SCREEN ================= -->
+        <main id="screen-dashboard" class="max-w-7xl mx-auto p-4 space-y-4">
+
+            <!-- ── ACCORDION TABS — compact top-to-bottom ── -->
+            <div class="max-w-xl mx-auto space-y-1 stagger-1">
+
+                <!-- Profile Tab -->
+                <div class="card border rounded-xl overflow-hidden">
+                    <button onclick="toggleDashTab('profile')" id="tab-btn-profile"
+                        class="tab-btn w-full flex items-center justify-between px-3 py-2 border border-transparent rounded-xl transition-all">
+                        <span class="flex items-center gap-2 font-bold text-xs">
+                            <i class="fa-solid fa-user text-cyan-400"></i> Profile
+                        </span>
+                        <i class="fa-solid fa-chevron-down tab-chevron text-slate-500 text-xs"></i>
+                    </button>
+                    <div id="dash-tab-profile" class="tab-body">
+                        <div class="px-3 pb-4 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-800 pb-2 pt-1">
+                                <h3 class="font-black text-sm tracking-wide">My Account Profile</h3>
+                                <div id="user-vip-tag"></div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Name</label>
+                                    <input type="text" id="prof-name" class="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-cyan-500 transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Username</label>
+                                    <input type="text" id="prof-username" disabled class="w-full bg-slate-950/20 border border-slate-800/40 rounded-lg px-3 py-1.5 text-sm opacity-50 cursor-not-allowed">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Password</label>
+                                    <input type="text" id="prof-pass" class="w-full bg-slate-950/50 border border-slate-800 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-cyan-500 transition-all">
+                                </div>
+                            </div>
+                            <button onclick="updateProfile()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-4 py-1.5 rounded-lg text-xs transition-all">
+                                Save Changes
+                            </button>
+                            <div class="mt-1">
+                                <h4 class="font-bold text-xs text-slate-400 mb-1.5 uppercase tracking-wider">My Downloaded Files</h4>
+                                <div id="saved-files-list" class="text-xs text-slate-500 italic p-2.5 bg-slate-950/30 rounded-lg">No downloads yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Tab -->
+                <div class="card border rounded-xl overflow-hidden">
+                    <button onclick="toggleDashTab('payment')" id="tab-btn-payment"
+                        class="tab-btn w-full flex items-center justify-between px-3 py-2 border border-transparent rounded-xl transition-all">
+                        <span class="flex items-center gap-2 font-bold text-xs">
+                            <i class="fa-solid fa-credit-card text-cyan-400"></i> Payment Methods
+                        </span>
+                        <i class="fa-solid fa-chevron-down tab-chevron text-slate-500 text-xs"></i>
+                    </button>
+                    <div id="dash-tab-payment" class="tab-body">
+                        <div class="px-3 pb-4 space-y-3 pt-1">
+                            <h3 class="font-black text-sm border-b border-slate-800 pb-2">Official Payment Gateways</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="p-3 bg-slate-950/40 rounded-xl border border-slate-800">
+                                    <span class="text-amber-500 font-bold text-xs block mb-1"><i class="fa-solid fa-wallet mr-1"></i> Easypaisa</span>
+                                    <p class="text-xs text-slate-400">A/C: <span id="view-ep-num" class="text-slate-200 font-mono font-bold">-</span></p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Title: <span id="view-ep-name" class="text-slate-200 font-bold">-</span></p>
+                                </div>
+                                <div class="p-3 bg-slate-950/40 rounded-xl border border-slate-800">
+                                    <span class="text-cyan-500 font-bold text-xs block mb-1"><i class="fa-solid fa-mobile-screen mr-1"></i> JazzCash</span>
+                                    <p class="text-xs text-slate-400">A/C: <span id="view-jc-num" class="text-slate-200 font-mono font-bold">-</span></p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Title: <span id="view-jc-name" class="text-slate-200 font-bold">-</span></p>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-center justify-center p-3 bg-slate-950/20 border border-slate-800 rounded-xl">
+                                <span class="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider">Scan QR Code</span>
+                                <img id="view-pay-qr" src="" alt="QR Code" class="w-28 h-28 bg-slate-800 rounded-lg object-contain">
+                            </div>
+                            <a href="https://wa.me/923197976735" target="_blank"
+                               class="wa-anim flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm transition-all shadow-lg shadow-emerald-900/30">
+                                <i class="fa-brands fa-whatsapp text-base"></i> Pay via WhatsApp · 0319-7976735
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme Tab -->
+                <div class="card border rounded-xl overflow-hidden">
+                    <button onclick="toggleDashTab('theme')" id="tab-btn-theme"
+                        class="tab-btn w-full flex items-center justify-between px-3 py-2 border border-transparent rounded-xl transition-all">
+                        <span class="flex items-center gap-2 font-bold text-xs">
+                            <i class="fa-solid fa-palette text-cyan-400"></i> Theme
+                        </span>
+                        <i class="fa-solid fa-chevron-down tab-chevron text-slate-500 text-xs"></i>
+                    </button>
+                    <div id="dash-tab-theme" class="tab-body">
+                        <div class="px-3 pb-4 pt-1 space-y-2">
+                            <h3 class="font-black text-sm border-b border-slate-800 pb-2">Select Display Theme</h3>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setGlobalTheme('light')"
+                                    class="py-3 font-bold text-xs rounded-xl border bg-white text-slate-900 border-slate-300 shadow-sm hover:scale-105 transition-all">
+                                    <i class="fa-solid fa-sun block text-lg mb-1 text-amber-500"></i> Light
+                                </button>
+                                <button onclick="setGlobalTheme('cool')"
+                                    class="py-3 font-bold text-xs rounded-xl border bg-slate-900 text-slate-200 border-slate-700 shadow-sm hover:scale-105 transition-all">
+                                    <i class="fa-solid fa-moon block text-lg mb-1 text-cyan-400"></i> Cool
+                                </button>
+                                <button onclick="setGlobalTheme('dark')"
+                                    class="py-3 font-bold text-xs rounded-xl border bg-black text-white border-zinc-800 shadow-sm hover:scale-105 transition-all">
+                                    <i class="fa-solid fa-circle block text-lg mb-1"></i> Dark
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logout -->
+                <button onclick="handleLogout()"
+                    class="w-full py-2 text-xs font-bold rounded-xl text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+
+            <!-- VIP Banner -->
+            <div id="vip-promo-section"
+                class="vip-btn-pulse max-w-4xl mx-auto bg-gradient-to-r from-amber-600 to-amber-800 p-5 rounded-2xl text-slate-900 flex flex-col md:flex-row justify-between items-center shadow-xl hidden stagger-2">
+                <div class="mb-3 md:mb-0">
+                    <div class="bg-slate-950 text-amber-400 text-xs font-black px-2.5 py-1 rounded-full w-max mb-2">PREMIUM HUB SERVICE</div>
+                    <h2 class="text-xl font-black text-white tracking-wide">UPGRADE TO VIP STATUS</h2>
+                    <p class="text-xs text-amber-100 mt-1" id="vip-promo-details">Loading packages...</p>
+                </div>
+                <button onclick="triggerVipPurchase()"
+                    class="bg-slate-950 text-amber-400 hover:bg-slate-900 font-black px-6 py-3 rounded-xl tracking-wide text-sm shadow-xl transition-all hover:scale-105">
+                    <i class="fa-solid fa-crown mr-1"></i> BECOME VIP NOW
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="max-w-xl mx-auto relative stagger-3">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-500"></i>
+                <input type="text" id="search-input" oninput="renderBrowseFiles()"
+                    placeholder="Search vectors by category or title..."
+                    class="w-full bg-slate-900/60 card border rounded-xl pl-12 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all">
+            </div>
+
+            <!-- Catalog Grid -->
+            <div class="stagger-4">
+                <h2 class="text-lg font-black tracking-widest mb-4 border-l-4 border-cyan-500 pl-3 uppercase">Explore All Vectors</h2>
+                <div id="catalog-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+                <div id="pagination-ctrl" class="flex justify-center items-center gap-2 mt-8 flex-wrap"></div>
+            </div>
+        </main>
+
+        <!-- AdSense Bottom -->
+        <div id="adsense-space-bottom" class="max-w-4xl mx-auto my-6 hidden">
+            <div id="adsense-slot-bottom"></div>
+        </div>
+
+        <!-- ================= FILE DETAIL VIEW ================= -->
+        <main id="screen-file-view" class="max-w-4xl mx-auto p-4 hidden space-y-6">
+            <button onclick="openDashboard()" class="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-cyan-400 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Back to Catalog
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 card border p-6 rounded-2xl shadow-xl bg-slate-900/20">
+                <div>
+                    <img id="fv-img" src="" class="w-full h-auto aspect-square object-cover rounded-xl border bg-slate-950">
+                </div>
+                <div class="flex flex-col justify-between space-y-4">
+                    <div>
+                        <span id="fv-badge" class="px-2.5 py-1 rounded-full text-xs font-black tracking-wide uppercase"></span>
+                        <h2 id="fv-title" class="text-2xl font-black mt-2 tracking-wide"></h2>
+                        <p class="text-xs text-slate-400 mt-1">Category: <span id="fv-cat" class="text-slate-200 font-semibold"></span></p>
+                        <div id="fv-price-wrap" class="mt-2 hidden">
+                            <span class="text-xs font-bold text-slate-400 block">Asset Value:</span>
+                            <span id="fv-price" class="text-xl font-black text-emerald-400 font-mono"></span>
+                        </div>
+                    </div>
+                    <div id="fv-action-box" class="p-4 bg-slate-950/60 rounded-xl border border-slate-800 text-center"></div>
+                </div>
+            </div>
+
+            <div id="adsense-space-file" class="w-full hidden">
+                <div id="adsense-slot-file"></div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="card border p-6 rounded-2xl space-y-4 shadow-lg">
+                <h3 class="font-black text-base tracking-wide border-b border-slate-800 pb-2">
+                    <i class="fa-solid fa-comments mr-2 text-cyan-500"></i>User Reviews
+                </h3>
+                <div id="fv-reviews-list" class="space-y-3 max-h-60 overflow-y-auto pr-2"></div>
+                <form id="add-review-form" onsubmit="submitReview(event)" class="flex gap-2 pt-2 border-t border-slate-800">
+                    <input type="text" id="review-text" required placeholder="Write your review..."
+                        class="flex-1 bg-slate-950 text-xs rounded-lg px-3 py-2 border border-slate-800 focus:outline-none focus:border-cyan-500 transition-all">
+                    <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-4 py-2 text-xs font-black rounded-lg transition-all">POST</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- ================= ADMIN PANEL ================= -->
+        <main id="screen-admin-panel" class="max-w-7xl mx-auto p-4 hidden space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-2xl font-black text-rose-500 tracking-wider">MASTER CONSOLE</h2>
+                    <p class="text-xs text-slate-400">Total System Control & Storage Monitoring</p>
+                </div>
+                <button onclick="openDashboard()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold px-4 py-2 rounded-lg text-xs transition-all">Exit Admin</button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+                <button onclick="switchAdminFolder('users')"   class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-rose-500 text-rose-400 bg-rose-500/10 transition-all"><i class="fa-solid fa-users text-lg"></i> Users</button>
+                <button onclick="switchAdminFolder('files')"   class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600"><i class="fa-solid fa-folder-open text-lg"></i> Files</button>
+                <button onclick="switchAdminFolder('adsense')" class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600"><i class="fa-solid fa-rectangle-ad text-lg"></i> AdSense</button>
+                <button onclick="switchAdminFolder('support')" class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600"><i class="fa-solid fa-headset text-lg"></i> Support</button>
+                <button onclick="switchAdminFolder('reviews')" class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600"><i class="fa-solid fa-star text-lg"></i> Reviews</button>
+                <button onclick="switchAdminFolder('settings')"class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600"><i class="fa-solid fa-sliders text-lg"></i> Settings</button>
+                <button onclick="switchAdminFolder('vip')"     class="adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600"><i class="fa-solid fa-crown text-lg"></i> VIP</button>
+            </div>
+
+            <div id="admin-folder-container" class="card border p-6 rounded-2xl bg-slate-900/10 shadow-2xl">
+
+                <!-- Users -->
+                <div id="fld-users" class="space-y-4">
+                    <h3 class="text-sm font-black uppercase text-slate-400 border-b border-slate-800 pb-2">Registered Users</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead><tr class="border-b border-slate-800 text-slate-500 uppercase font-black">
+                                <th class="py-2 pr-4">Name</th><th class="py-2 pr-4">Username</th><th class="py-2 pr-4">Password</th><th class="py-2">Status</th>
+                            </tr></thead>
+                            <tbody id="adm-users-tbody" class="divide-y divide-slate-900"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Files -->
+                <div id="fld-files" class="space-y-5 hidden">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <h3 class="text-sm font-black uppercase text-slate-400">Inventory Management</h3>
+                        <button onclick="openFileModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded text-xs transition-all">+ Create Asset</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead><tr class="border-b border-slate-800 text-slate-500 uppercase font-black">
+                                <th class="py-2">Preview</th><th class="py-2">Title</th><th class="py-2">Category</th><th class="py-2">Price</th><th class="py-2">Actions</th>
+                            </tr></thead>
+                            <tbody id="adm-files-tbody" class="divide-y divide-slate-900"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- AdSense — Full Setup Panel -->
+                <div id="fld-adsense" class="space-y-5 hidden">
+                    <h3 class="text-sm font-black uppercase text-slate-400 border-b border-slate-800 pb-2">AdSense Setup & Deployment</h3>
+
+                    <!-- Toggle -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Global Ad Toggle</label>
+                        <select id="adm-ads-toggle" onchange="saveAdsenseConfig()" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full text-slate-300">
+                            <option value="off">Deactivated / Off</option>
+                            <option value="on">Activated / Visible</option>
+                        </select>
+                    </div>
+
+                    <!-- Publisher ID -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">
+                            <i class="fa-brands fa-google text-amber-400 mr-1"></i> AdSense Publisher ID
+                        </label>
+                        <input type="text" id="cfg-ads-pub-id" placeholder="ca-pub-XXXXXXXXXXXXXXXXX"
+                            class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full font-mono text-slate-200 focus:outline-none focus:border-amber-500 transition-all">
+                        <p class="text-xs text-slate-600 mt-1">Google AdSense account → <em>Account → Publisher ID</em> se copy karein</p>
+                    </div>
+
+                    <!-- Ad Slot Codes -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Top Banner — Ad Slot Code</label>
+                            <input type="text" id="cfg-ads-slot-top" placeholder="e.g. 1234567890"
+                                class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full font-mono text-slate-200 focus:outline-none focus:border-amber-500 transition-all">
+                            <p class="text-xs text-slate-600 mt-1">Dashboard ke upar dikhai dega</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Bottom Banner — Ad Slot Code</label>
+                            <input type="text" id="cfg-ads-slot-bottom" placeholder="e.g. 0987654321"
+                                class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full font-mono text-slate-200 focus:outline-none focus:border-amber-500 transition-all">
+                            <p class="text-xs text-slate-600 mt-1">Dashboard ke neeche dikhai dega</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">File Page — Ad Slot Code</label>
+                            <input type="text" id="cfg-ads-slot-file" placeholder="e.g. 1122334455"
+                                class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full font-mono text-slate-200 focus:outline-none focus:border-amber-500 transition-all">
+                            <p class="text-xs text-slate-600 mt-1">File detail page pe dikhai dega</p>
+                        </div>
+                    </div>
+
+                    <button onclick="saveAdsenseFullConfig()"
+                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-5 py-2 rounded shadow transition-all">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Save AdSense Config
+                    </button>
+
+                    <!-- Live preview info box -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 space-y-1">
+                        <p class="font-bold text-slate-300 mb-2"><i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> Kaise kaam karta hai:</p>
+                        <p>1. Apna AdSense Publisher ID aur har jagah ke liye Ad Slot Code dale</p>
+                        <p>2. "Save AdSense Config" click karen</p>
+                        <p>3. Upar "Global Ad Toggle" ko <strong class="text-amber-400">Activated / On</strong> karen</p>
+                        <p>4. Real AdSense ads automatically site pe show hone lagenge</p>
+                        <p class="text-slate-600 italic mt-2">Note: AdSense ads sirf approved domains pe properly show hote hain</p>
+                    </div>
+                </div>
+
+                <!-- Support -->
+                <div id="fld-support" class="space-y-4 hidden">
+                    <h3 class="text-sm font-black uppercase text-slate-400 border-b border-slate-800 pb-2">Support Logs</h3>
+                    <div id="adm-support-logs" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+                </div>
+
+                <!-- Reviews -->
+                <div id="fld-reviews" class="space-y-4 hidden">
+                    <h3 class="text-sm font-black uppercase text-slate-400 border-b border-slate-800 pb-2">Review Management</h3>
+                    <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800 space-y-3">
+                        <span class="text-xs font-bold text-slate-400 block">Inject Review</span>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                            <input type="text" id="fk-author" placeholder="Author Name" class="bg-slate-950 text-xs border border-slate-800 rounded px-2.5 py-1.5">
+                            <select id="fk-file-id" class="bg-slate-950 text-xs border border-slate-800 rounded px-2.5 py-1.5 text-slate-400"><option value="">General / All</option></select>
+                            <input type="text" id="fk-text" placeholder="Review Text" class="bg-slate-950 text-xs border border-slate-800 rounded px-2.5 py-1.5">
+                        </div>
+                        <button onclick="injectFakeReview()" class="bg-cyan-500 text-slate-950 text-xs font-bold px-4 py-1.5 rounded shadow transition-all hover:bg-cyan-400">Inject Review</button>
+                    </div>
+                    <div class="overflow-x-auto mt-4">
+                        <table class="w-full text-left text-xs">
+                            <thead><tr class="border-b border-slate-800 text-slate-500 uppercase font-black">
+                                <th class="py-2">File ID</th><th class="py-2">Author</th><th class="py-2">Message</th><th class="py-2">Action</th>
+                            </tr></thead>
+                            <tbody id="adm-reviews-tbody" class="divide-y divide-slate-900"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div id="fld-settings" class="space-y-4 hidden">
+                    <h3 class="text-sm font-black uppercase text-slate-400 border-b border-slate-800 pb-2">System Configuration</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Easypaisa Number</label><input type="text" id="cfg-ep-num" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Easypaisa Title</label><input type="text" id="cfg-ep-name" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">JazzCash Number</label><input type="text" id="cfg-jc-num" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">JazzCash Title</label><input type="text" id="cfg-jc-name" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1">Payment QR URL</label><input type="text" id="cfg-qr-url" placeholder="Paste image URL" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">WhatsApp Number</label><input type="text" id="cfg-wa-num" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Admin Password</label><input type="text" id="cfg-adm-pass" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                    </div>
+                    <button onclick="saveGlobalConfig()" class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-4 py-2 rounded shadow mt-2 transition-all">Save Configuration</button>
+                </div>
+
+                <!-- VIP -->
+                <div id="fld-vip" class="space-y-4 hidden">
+                    <h3 class="text-sm font-black uppercase text-slate-400 border-b border-slate-800 pb-2">VIP System</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">VIP Status</label>
+                            <select id="cfg-vip-status" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full text-slate-300">
+                                <option value="on">Active / Visible</option><option value="off">Hidden / Off</option>
+                            </select>
+                        </div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">VIP Price (PKR)</label><input type="text" id="cfg-vip-price" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">VIP Description</label><input type="text" id="cfg-vip-desc" class="bg-slate-950 text-xs p-2 rounded border border-slate-800 w-full"></div>
+                    </div>
+                    <div class="p-4 bg-slate-950/60 rounded-xl border border-slate-800 space-y-2 mt-2">
+                        <span class="text-xs font-bold text-slate-400 block">Activate / Revoke VIP by Username</span>
+                        <div class="flex gap-2 flex-wrap">
+                            <input type="text" id="vip-target-user" placeholder="Enter Username"
+                                class="bg-slate-950 text-xs border border-slate-800 rounded px-3 py-1.5 flex-1 min-w-48">
+                            <button onclick="toggleVipStatus(true)"  class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-4 py-1.5 rounded transition-all">Activate VIP</button>
+                            <button onclick="toggleVipStatus(false)" class="bg-slate-800 hover:bg-slate-700 text-rose-500 font-bold text-xs px-4 py-1.5 rounded border border-slate-700 transition-all">Revoke</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- ================= SUPPORT WIDGET ================= -->
+        <div id="customer-support-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+            <div id="support-chat-box" class="w-72 card border rounded-2xl shadow-2xl flex flex-col hidden bg-slate-900" style="height:380px">
+                <div class="p-3 border-b border-slate-800 flex justify-between items-center bg-cyan-950 rounded-t-2xl">
+                    <span class="text-xs font-black text-cyan-400 tracking-wider"><i class="fa-solid fa-headset mr-1.5"></i> VH SUPPORT DESK</span>
+                    <button onclick="toggleSupportChat()" class="text-slate-400 hover:text-white text-xs transition-colors"><i class="fa-solid fa-minus"></i></button>
+                </div>
+                <div class="px-3 py-2 border-b border-slate-800">
+                    <a href="https://wa.me/923197976735" target="_blank"
+                       class="flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp: 0319-7976735
+                    </a>
+                </div>
+                <div id="support-chat-msg-area" class="flex-1 p-3 overflow-y-auto space-y-2 text-xs"></div>
+                <form id="support-chat-form" onsubmit="sendSupportMsg(event)" class="p-2 border-t border-slate-800 flex gap-1">
+                    <input type="text" id="support-chat-input" required placeholder="Type your message..."
+                        class="flex-1 bg-slate-950 text-xs px-2.5 py-1.5 rounded border border-slate-800 focus:outline-none focus:border-cyan-500 transition-all">
+                    <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-2.5 rounded-lg transition-all">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+            <button onclick="toggleSupportChat()"
+                class="support-fab w-12 h-12 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-full flex items-center justify-center shadow-2xl shadow-cyan-500/40 font-bold text-xl hover:scale-110 transform transition-all">
+                <i class="fa-solid fa-comment-dots"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ================= ASSET MODAL ================= -->
+    <div id="asset-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-900 p-6 rounded-2xl w-full max-w-lg mx-4 border border-slate-800 text-slate-300 space-y-4 shadow-2xl" style="animation:authFadeIn 0.3s ease">
+            <h3 id="modal-title" class="font-black text-sm uppercase text-slate-400">Add New Asset</h3>
+            <input type="hidden" id="edit-file-id">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Asset Name</label>
+                    <input type="text" id="f-name" class="bg-slate-950 border border-slate-800 rounded w-full p-2 text-xs focus:outline-none focus:border-cyan-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Category</label>
+                    <input type="text" id="f-cat" placeholder="e.g. Logo, Animal" class="bg-slate-950 border border-slate-800 rounded w-full p-2 text-xs focus:outline-none focus:border-cyan-500 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">License Tier</label>
+                    <select id="f-tier" onchange="document.getElementById('f-price-box').style.display=this.value==='payed'?'block':'none'" class="bg-slate-950 border border-slate-800 rounded w-full p-2 text-xs text-slate-400">
+                        <option value="free">Free</option>
+                        <option value="payed">Paid</option>
+                    </select>
+                </div>
+                <div id="f-price-box" class="col-span-2 hidden">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Price (PKR)</label>
+                    <input type="text" id="f-price" value="0" class="bg-slate-950 border border-slate-800 rounded w-full p-2 text-xs focus:outline-none focus:border-cyan-500 transition-all">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Preview Image URL</label>
+                    <input type="text" id="f-pic" placeholder="Paste image URL" class="bg-slate-950 border border-slate-800 rounded w-full p-2 text-xs focus:outline-none focus:border-cyan-500 transition-all">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Google Drive URL</label>
+                    <input type="text" id="f-link" placeholder="https://drive.google.com/..." class="bg-slate-950 border border-slate-800 rounded w-full p-2 text-xs focus:outline-none focus:border-cyan-500 transition-all">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button onclick="closeFileModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-1.5 rounded font-bold text-xs text-slate-300 transition-all">Cancel</button>
+                <button onclick="commitFileAsset()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-1.5 rounded text-xs transition-all">Save Asset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- CORE LOGIC ENGINE -->
+    <!-- ================================================================ -->
+    <script>
+        // ── Data Models ──
+        let users   = JSON.parse(localStorage.getItem('vh_users'))   || [];
+        let files   = JSON.parse(localStorage.getItem('vh_files'))   || [];
+        let reviews = JSON.parse(localStorage.getItem('vh_reviews')) || [];
+        let support = JSON.parse(localStorage.getItem('vh_support')) || [];
+        let config  = JSON.parse(localStorage.getItem('vh_config'))  || {
+            ep_num:   '03197976735', ep_name: 'Vector Hub',
+            jc_num:   '03197976735', jc_name: 'Vector Hub',
+            qr_url:   'https://placehold.co/300x300/png?text=VH+QR',
+            wa_num:   '923197976735',
+            adm_pass: 'MALIK9090',
+            ads_status: 'off',
+            ads_pub_id: '',
+            ads_slot_top: '',
+            ads_slot_bottom: '',
+            ads_slot_file: '',
+            vip_status: 'on',
+            vip_price: '1500',
+            vip_desc: 'Download 10 Premium files daily with zero delay'
+        };
+
+        // Always keep WA number correct
+        config.wa_num = '923197976735';
+        // Ensure adsense fields exist for older saved configs
+        if (!config.ads_pub_id)      config.ads_pub_id      = '';
+        if (!config.ads_slot_top)    config.ads_slot_top    = '';
+        if (!config.ads_slot_bottom) config.ads_slot_bottom = '';
+        if (!config.ads_slot_file)   config.ads_slot_file   = '';
+        localStorage.setItem('vh_config', JSON.stringify(config));
+
+        let currentUser      = null;
+        let activeBrowsePage = 1;
+        const filesPerPage   = 15;
+        let currentCaptchaResult = 0;
+        let openTab = null;
+        let adsenseScriptInjected = false;
+
+        window.onload = function() {
+            generateNewCaptcha();
+            applySystemConfiguration();
+        };
+
+        // ── CAPTCHA ──
+        function generateNewCaptcha() {
+            const n1 = Math.floor(Math.random() * 90) + 10;
+            const n2 = Math.floor(Math.random() * 9)  + 1;
+            currentCaptchaResult = n1 + n2;
+            document.getElementById('captcha-num').innerText = `${n1} + ${n2} = ?`;
+        }
+
+        // ── AUTH MODE TOGGLE ──
+        function toggleAuthMode(mode) {
+            const lBtn = document.getElementById('btn-login-mode');
+            const rBtn = document.getElementById('btn-reg-mode');
+            lBtn.className = `flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${mode==='login'?'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20':'bg-slate-800 text-slate-400'}`;
+            rBtn.className = `flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${mode==='register'?'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20':'bg-slate-800 text-slate-400'}`;
+            document.getElementById('login-form').style.display    = mode==='login'    ? 'block' : 'none';
+            document.getElementById('register-form').style.display = mode==='register' ? 'block' : 'none';
+        }
+
+        function togglePass(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        // ── LOGIN (username + password only) ──
+        function handleLogin(e) {
+            e.preventDefault();
+            const un = document.getElementById('login-username').value.trim();
+            const ps = document.getElementById('login-pass').value;
+
+            // Admin login
+            if (un === 'trcadmin' && ps === config.adm_pass) {
+                currentUser = { name: 'Master System Admin', username: 'trcadmin', isVip: true, isAdmin: true };
+                bootAuthorizedSession();
+                openAdminPanel();
+                return;
+            }
+
+            const matched = users.find(u => u.username === un && u.password === ps);
+            if (matched) {
+                currentUser = matched;
+                bootAuthorizedSession();
+            } else {
+                alert('Invalid username or password!');
+            }
+        }
+
+        // ── REGISTER (name + username + password + captcha) ──
+        function handleRegister(e) {
+            e.preventDefault();
+            const nm = document.getElementById('reg-name').value.trim();
+            const un = document.getElementById('reg-username').value.trim();
+            const ps = document.getElementById('reg-pass').value;
+            const cp = document.getElementById('reg-captcha').value;
+
+            if (parseInt(cp) !== currentCaptchaResult) {
+                alert('Captcha verification failed!');
+                generateNewCaptcha();
+                return;
+            }
+            if (!un) { alert('Username required!'); return; }
+            if (users.some(u => u.username === un)) {
+                alert('Username already taken! Choose another.');
+                return;
+            }
+
+            const newUser = { name: nm, username: un, password: ps, isVip: false, downloadsToday: 0 };
+            users.push(newUser);
+            localStorage.setItem('vh_users', JSON.stringify(users));
+            currentUser = newUser;
+            bootAuthorizedSession();
+        }
+
+        function bootAuthorizedSession() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('admin-entry-btn').style.display = currentUser.isAdmin ? 'block' : 'none';
+            document.getElementById('prof-name').value     = currentUser.name;
+            document.getElementById('prof-username').value = currentUser.username;
+            document.getElementById('prof-pass').value     = currentUser.password || '';
+            openDashboard();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            openTab = null;
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-pass').value     = '';
+            generateNewCaptcha();
+        }
+
+        // ── SCREENS ──
+        function openDashboard() {
+            hideAllScreens();
+            document.getElementById('screen-dashboard').classList.remove('hidden');
+            closeAllDashTabs();
+            renderBrowseFiles();
+            applySystemConfiguration();
+        }
+
+        function openAdminPanel() {
+            if (!currentUser || !currentUser.isAdmin) return;
+            hideAllScreens();
+            document.getElementById('screen-admin-panel').classList.remove('hidden');
+            switchAdminFolder('users');
+        }
+
+        function viewFilePage(id) {
+            const target = files.find(f => f.id === id);
+            if (!target) return;
+            hideAllScreens();
+            const screen = document.getElementById('screen-file-view');
+            screen.classList.remove('hidden');
+            screen.dataset.activeFileId = id;
+
+            document.getElementById('fv-img').src         = target.pic || 'https://placehold.co/600x600/png?text=No+Preview';
+            document.getElementById('fv-title').innerText  = target.name;
+            document.getElementById('fv-cat').innerText    = target.cat;
+
+            const badge  = document.getElementById('fv-badge');
+            const pWrap  = document.getElementById('fv-price-wrap');
+            const actBox = document.getElementById('fv-action-box');
+
+            if (currentUser.isVip) {
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-black tracking-wide uppercase bg-amber-500 text-slate-950';
+                badge.innerText = 'VIP UNLOCKED';
+                pWrap.style.display = 'none';
+                actBox.innerHTML = `<button onclick="executeVipDownload('${target.id}')" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-sm tracking-wide transition-all"><i class="fa-solid fa-bolt mr-1"></i> Instant VIP Download</button>`;
+            } else if (target.tier === 'free') {
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-black tracking-wide uppercase bg-emerald-500 text-slate-950';
+                badge.innerText = 'FREE FILE';
+                pWrap.style.display = 'none';
+                actBox.innerHTML = `<button onclick="initiateFreeDownload(this,'${target.id}')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm tracking-wide transition-all"><i class="fa-solid fa-download mr-1"></i> Download Free</button>`;
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-full text-xs font-black tracking-wide uppercase bg-rose-500 text-white';
+                badge.innerText = 'PREMIUM ASSET';
+                pWrap.style.display = 'block';
+                document.getElementById('fv-price').innerText = `PKR ${target.price || '0'}`;
+                const waTxt = encodeURIComponent(`Hello Vector Hub! Main yeh premium file khareedna chahta hoon: ${target.name} (ID: ${target.id}). Price confirm karein please.`);
+                actBox.innerHTML = `<a href="https://wa.me/923197976735?text=${waTxt}" target="_blank" class="block w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-sm tracking-wide transition-all"><i class="fa-brands fa-whatsapp mr-1.5 text-base"></i> Buy via WhatsApp · 0319-7976735</a>`;
+            }
+            renderFileReviews(id);
+        }
+
+        function hideAllScreens() {
+            document.getElementById('screen-dashboard').classList.add('hidden');
+            document.getElementById('screen-admin-panel').classList.add('hidden');
+            document.getElementById('screen-file-view').classList.add('hidden');
+        }
+
+        // ── ACCORDION TAB SYSTEM ──
+        function closeAllDashTabs() {
+            ['profile','payment','theme'].forEach(t => {
+                const body = document.getElementById(`dash-tab-${t}`);
+                const btn  = document.getElementById(`tab-btn-${t}`);
+                if (body) body.classList.remove('tab-open');
+                if (btn)  btn.classList.remove('active');
+            });
+            openTab = null;
+        }
+
+        function toggleDashTab(tab) {
+            const body  = document.getElementById(`dash-tab-${tab}`);
+            const btn   = document.getElementById(`tab-btn-${tab}`);
+            const isOpen = body.classList.contains('tab-open');
+            closeAllDashTabs();
+            if (!isOpen) {
+                body.classList.add('tab-open');
+                btn.classList.add('active');
+                openTab = tab;
+            }
+        }
+
+        // ── ADMIN FOLDER ──
+        function switchAdminFolder(fld) {
+            document.querySelectorAll('.adm-fld-btn').forEach(b => {
+                b.className = 'adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-slate-800 text-slate-400 transition-all hover:border-slate-600';
+            });
+            ['users','files','adsense','support','reviews','settings','vip'].forEach(f => {
+                document.getElementById(`fld-${f}`).classList.add('hidden');
+            });
+            document.getElementById(`fld-${fld}`).classList.remove('hidden');
+            if (event && event.currentTarget) {
+                event.currentTarget.className = 'adm-fld-btn p-3 rounded-xl border text-center flex flex-col items-center justify-center gap-1.5 font-bold text-xs border-rose-500 text-rose-400 bg-rose-500/10 transition-all';
+            }
+            if (fld === 'users')   renderAdminUsers();
+            if (fld === 'files')   renderAdminFiles();
+            if (fld === 'support') renderAdminSupportLogs();
+            if (fld === 'reviews') renderAdminReviewsView();
+            if (fld === 'adsense') {
+                document.getElementById('adm-ads-toggle').value    = config.ads_status;
+                document.getElementById('cfg-ads-pub-id').value    = config.ads_pub_id    || '';
+                document.getElementById('cfg-ads-slot-top').value  = config.ads_slot_top  || '';
+                document.getElementById('cfg-ads-slot-bottom').value = config.ads_slot_bottom || '';
+                document.getElementById('cfg-ads-slot-file').value = config.ads_slot_file || '';
+            }
+        }
+
+        // ── PROFILE ──
+        function updateProfile() {
+            const n = document.getElementById('prof-name').value;
+            const p = document.getElementById('prof-pass').value;
+            if (!n || !p) return alert('Fields cannot be empty.');
+
+            if (currentUser.isAdmin) {
+                config.adm_pass = p;
+                localStorage.setItem('vh_config', JSON.stringify(config));
+            } else {
+                const idx = users.findIndex(u => u.username === currentUser.username);
+                if (idx !== -1) {
+                    users[idx].name     = n;
+                    users[idx].password = p;
+                    localStorage.setItem('vh_users', JSON.stringify(users));
+                    currentUser = users[idx];
+                }
+            }
+            alert('Profile saved!');
+        }
+
+        // ── SYSTEM CONFIG ──
+        function applySystemConfiguration() {
+            document.getElementById('view-ep-num').innerText  = config.ep_num;
+            document.getElementById('view-ep-name').innerText = config.ep_name;
+            document.getElementById('view-jc-num').innerText  = config.jc_num;
+            document.getElementById('view-jc-name').innerText = config.jc_name;
+            document.getElementById('view-pay-qr').src        = config.qr_url;
+
+            document.getElementById('cfg-ep-num').value    = config.ep_num;
+            document.getElementById('cfg-ep-name').value   = config.ep_name;
+            document.getElementById('cfg-jc-num').value    = config.jc_num;
+            document.getElementById('cfg-jc-name').value   = config.jc_name;
+            document.getElementById('cfg-qr-url').value    = config.qr_url;
+            document.getElementById('cfg-wa-num').value    = config.wa_num;
+            document.getElementById('cfg-adm-pass').value  = config.adm_pass;
+            document.getElementById('cfg-vip-status').value = config.vip_status;
+            document.getElementById('cfg-vip-price').value  = config.vip_price;
+            document.getElementById('cfg-vip-desc').value   = config.vip_desc;
+            document.getElementById('adm-ads-toggle').value = config.ads_status;
+
+            const isAdsOn = config.ads_status === 'on';
+            document.getElementById('adsense-space-top').style.display    = isAdsOn ? 'block' : 'none';
+            document.getElementById('adsense-space-bottom').style.display = isAdsOn ? 'block' : 'none';
+            document.getElementById('adsense-space-file').style.display   = isAdsOn ? 'block' : 'none';
+
+            if (isAdsOn && config.ads_pub_id && config.ads_pub_id.trim()) {
+                injectAdSenseScript();
+                renderAdSlots();
+            } else {
+                clearAdSlots();
+            }
+
+            const promo = document.getElementById('vip-promo-section');
+            if (config.vip_status === 'on' && currentUser && !currentUser.isVip) {
+                promo.classList.remove('hidden');
+                document.getElementById('vip-promo-details').innerText = `Price: PKR ${config.vip_price} Only | Benefits: ${config.vip_desc}`;
+            } else {
+                promo.classList.add('hidden');
+            }
+
+            const tag = document.getElementById('user-vip-tag');
+            if (currentUser && currentUser.isVip) {
+                tag.innerHTML = `<span class="bg-amber-500 text-slate-950 text-xs font-black tracking-widest px-2 py-0.5 rounded-md"><i class="fa-solid fa-crown"></i> VIP</span>`;
+            } else if (currentUser) {
+                tag.innerHTML = `<span class="bg-slate-800 text-slate-500 text-xs font-black tracking-widest px-2 py-0.5 rounded-md">STANDARD</span>`;
+            }
+        }
+
+        // ── ADSENSE INJECTION ──
+        function injectAdSenseScript() {
+            if (adsenseScriptInjected) return;
+            const pubId = config.ads_pub_id.trim();
+            if (!pubId) return;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src   = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${pubId}`;
+            script.setAttribute('crossorigin', 'anonymous');
+            document.head.appendChild(script);
+            adsenseScriptInjected = true;
+        }
+
+        function buildAdUnit(slotId) {
+            const pubId = config.ads_pub_id.trim();
+            if (!pubId || !slotId || !slotId.trim()) return '';
+            return `<ins class="adsbygoogle"
+                style="display:block;width:100%;min-height:90px;"
+                data-ad-client="${pubId}"
+                data-ad-slot="${slotId.trim()}"
+                data-ad-format="auto"
+                data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});<\/script>`;
+        }
+
+        function renderAdSlots() {
+            document.getElementById('adsense-slot-top').innerHTML    = buildAdUnit(config.ads_slot_top);
+            document.getElementById('adsense-slot-bottom').innerHTML = buildAdUnit(config.ads_slot_bottom);
+            document.getElementById('adsense-slot-file').innerHTML   = buildAdUnit(config.ads_slot_file);
+        }
+
+        function clearAdSlots() {
+            ['adsense-slot-top','adsense-slot-bottom','adsense-slot-file'].forEach(id => {
+                document.getElementById(id).innerHTML = '';
+            });
+        }
+
+        function saveAdsenseConfig() {
+            config.ads_status = document.getElementById('adm-ads-toggle').value;
+            localStorage.setItem('vh_config', JSON.stringify(config));
+            applySystemConfiguration();
+        }
+
+        function saveAdsenseFullConfig() {
+            config.ads_status      = document.getElementById('adm-ads-toggle').value;
+            config.ads_pub_id      = document.getElementById('cfg-ads-pub-id').value.trim();
+            config.ads_slot_top    = document.getElementById('cfg-ads-slot-top').value.trim();
+            config.ads_slot_bottom = document.getElementById('cfg-ads-slot-bottom').value.trim();
+            config.ads_slot_file   = document.getElementById('cfg-ads-slot-file').value.trim();
+            localStorage.setItem('vh_config', JSON.stringify(config));
+            alert('AdSense configuration saved!');
+            applySystemConfiguration();
+        }
+
+        function saveGlobalConfig() {
+            config.ep_num     = document.getElementById('cfg-ep-num').value;
+            config.ep_name    = document.getElementById('cfg-ep-name').value;
+            config.jc_num     = document.getElementById('cfg-jc-num').value;
+            config.jc_name    = document.getElementById('cfg-jc-name').value;
+            config.qr_url     = document.getElementById('cfg-qr-url').value;
+            config.wa_num     = document.getElementById('cfg-wa-num').value;
+            config.adm_pass   = document.getElementById('cfg-adm-pass').value;
+            config.vip_status = document.getElementById('cfg-vip-status').value;
+            config.vip_price  = document.getElementById('cfg-vip-price').value;
+            config.vip_desc   = document.getElementById('cfg-vip-desc').value;
+            localStorage.setItem('vh_config', JSON.stringify(config));
+            alert('Configuration saved!');
+            applySystemConfiguration();
+        }
+
+        function setGlobalTheme(thm) {
+            document.body.className = `theme-${thm} min-h-screen font-sans transition-colors duration-300`;
+        }
+
+        // ── VIP ──
+        function toggleVipStatus(status) {
+            const targetUser = document.getElementById('vip-target-user').value.trim();
+            if (!targetUser) return alert('Enter username.');
+            const idx = users.findIndex(u => u.username === targetUser);
+            if (idx !== -1) {
+                users[idx].isVip = status;
+                localStorage.setItem('vh_users', JSON.stringify(users));
+                alert(`VIP ${status ? 'activated' : 'revoked'} for "${targetUser}"`);
+                document.getElementById('vip-target-user').value = '';
+            } else {
+                alert('User not found.');
+            }
+        }
+
+        function triggerVipPurchase() {
+            const waMsg = encodeURIComponent(`Hello Vector Hub! Main VIP membership activate karna chahta hoon. Price: PKR ${config.vip_price}. Mera Username: ${currentUser.username}`);
+            window.open(`https://wa.me/923197976735?text=${waMsg}`, '_blank');
+        }
+
+        // ── CATALOG ──
+        function renderBrowseFiles() {
+            const query     = (document.getElementById('search-input').value || '').toLowerCase();
+            const filtered  = files.filter(f => f.name.toLowerCase().includes(query) || f.cat.toLowerCase().includes(query));
+            const start     = (activeBrowsePage - 1) * filesPerPage;
+            const paginated = filtered.slice(start, start + filesPerPage);
+
+            const grid = document.getElementById('catalog-grid');
+            grid.innerHTML = '';
+
+            if (paginated.length === 0) {
+                grid.innerHTML = `<div class="col-span-full p-10 text-center text-xs italic text-slate-500"><i class="fa-solid fa-folder-open text-2xl text-slate-700 block mb-2"></i>No vectors found.</div>`;
+                document.getElementById('pagination-ctrl').innerHTML = '';
+                return;
+            }
+
+            paginated.forEach((f, idx) => {
+                const isPaid   = f.tier === 'payed';
+                const delay    = Math.min(idx * 40, 300);
+                const badgeCls = isPaid ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400';
+                const label    = currentUser && currentUser.isVip ? 'VIP' : f.tier;
+                grid.innerHTML += `
+                    <div onclick="viewFilePage('${f.id}')"
+                        class="file-card-hover card border rounded-xl p-2.5 flex flex-col justify-between cursor-pointer shadow-sm"
+                        style="animation:cardStagger 0.4s ease ${delay}ms both">
+                        <img src="${f.pic || 'https://placehold.co/300x300/png?text=VH'}"
+                            class="w-full h-auto aspect-square object-cover rounded-lg bg-slate-950 mb-2" loading="lazy">
+                        <div>
+                            <span class="text-xs font-black tracking-wide uppercase px-1.5 py-0.5 rounded ${badgeCls}">${label}</span>
+                            <h4 class="font-bold text-xs mt-1 tracking-wide truncate">${f.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5 font-semibold">${f.cat}</p>
+                        </div>
+                    </div>`;
+            });
+
+            const totalPages = Math.ceil(filtered.length / filesPerPage);
+            const pagCtrl    = document.getElementById('pagination-ctrl');
+            pagCtrl.innerHTML = '';
+
+            if (totalPages > 1) {
+                // Prev button
+                if (activeBrowsePage > 1) {
+                    pagCtrl.innerHTML += `<button onclick="activeBrowsePage=${activeBrowsePage-1};renderBrowseFiles();" class="px-3 py-1 text-xs font-bold rounded transition-all bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-500"><i class="fa-solid fa-chevron-left"></i></button>`;
+                }
+                // Page number buttons
+                for (let i = 1; i <= totalPages; i++) {
+                    pagCtrl.innerHTML += `<button onclick="activeBrowsePage=${i};renderBrowseFiles();" class="px-3 py-1.5 text-xs font-bold rounded transition-all ${activeBrowsePage===i?'bg-cyan-500 text-slate-950 shadow shadow-cyan-500/30':'bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-500'}">${i}</button>`;
+                }
+                // Next button
+                if (activeBrowsePage < totalPages) {
+                    pagCtrl.innerHTML += `<button onclick="activeBrowsePage=${activeBrowsePage+1};renderBrowseFiles();" class="px-3 py-1 text-xs font-bold rounded transition-all bg-slate-800 text-slate-400 border border-slate-700 hover:border-slate-500"><i class="fa-solid fa-chevron-right"></i></button>`;
+                }
+            }
+        }
+
+        // ── FILE MODAL ──
+        function openFileModal(id = null) {
+            document.getElementById('asset-modal').classList.remove('hidden');
+            const select = document.getElementById('fk-file-id');
+            select.innerHTML = '<option value="">General / All</option>';
+            files.forEach(f => select.innerHTML += `<option value="${f.id}">${f.name}</option>`);
+
+            if (id) {
+                const target = files.find(f => f.id === id);
+                document.getElementById('modal-title').innerText = 'Edit Asset';
+                document.getElementById('edit-file-id').value   = target.id;
+                document.getElementById('f-name').value   = target.name;
+                document.getElementById('f-cat').value    = target.cat;
+                document.getElementById('f-tier').value   = target.tier;
+                document.getElementById('f-price').value  = target.price || '0';
+                document.getElementById('f-pic').value    = target.pic;
+                document.getElementById('f-link').value   = target.link;
+                document.getElementById('f-price-box').style.display = target.tier === 'payed' ? 'block' : 'none';
+            } else {
+                document.getElementById('modal-title').innerText = 'Add New Asset';
+                document.getElementById('edit-file-id').value   = '';
+                ['f-name','f-cat','f-pic','f-link'].forEach(i => document.getElementById(i).value = '');
+                document.getElementById('f-tier').value  = 'free';
+                document.getElementById('f-price').value = '0';
+                document.getElementById('f-price-box').style.display = 'none';
+            }
+        }
+
+        function closeFileModal() { document.getElementById('asset-modal').classList.add('hidden'); }
+
+        function commitFileAsset() {
+            const editId = document.getElementById('edit-file-id').value;
+            const n   = document.getElementById('f-name').value;
+            const c   = document.getElementById('f-cat').value;
+            const t   = document.getElementById('f-tier').value;
+            const p   = document.getElementById('f-price').value;
+            const pic = document.getElementById('f-pic').value;
+            const l   = document.getElementById('f-link').value;
+            if (!n || !c || !l) return alert('Name, category, and link are required.');
+
+            if (editId) {
+                const idx = files.findIndex(f => f.id === editId);
+                if (idx !== -1) files[idx] = { id: editId, name: n, cat: c, tier: t, price: p, pic, link: l };
+            } else {
+                files.push({ id: 'vh_f_' + Date.now(), name: n, cat: c, tier: t, price: p, pic, link: l });
+            }
+            localStorage.setItem('vh_files', JSON.stringify(files));
+            closeFileModal();
+            renderAdminFiles();
+        }
+
+        function deleteFileAsset(id) {
+            if (confirm('Remove this asset permanently?')) {
+                files = files.filter(f => f.id !== id);
+                localStorage.setItem('vh_files', JSON.stringify(files));
+                renderAdminFiles();
+            }
+        }
+
+        // ── DOWNLOADS ──
+        function initiateFreeDownload(btn, fileId) {
+            const target = files.find(f => f.id === fileId);
+            if (!target) return;
+            let timer = 30;
+            btn.disabled  = true;
+            btn.className = 'w-full bg-slate-800 text-amber-500 font-mono py-3 rounded-xl text-sm tracking-wide cursor-wait';
+            const pipeline = setInterval(() => {
+                timer--;
+                btn.innerHTML = `<i class="fa-solid fa-hourglass-half animate-spin mr-2"></i> Link ready in: ${timer}s`;
+                if (timer <= 0) {
+                    clearInterval(pipeline);
+                    btn.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl text-sm tracking-wide transition-all';
+                    btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-down mr-1"></i> Open Google Drive File`;
+                    btn.disabled  = false;
+                    btn.onclick   = () => { window.open(target.link, '_blank'); logDownloadedAssetHistory(target.name); };
+                }
+            }, 1000);
+        }
+
+        function executeVipDownload(fileId) {
+            const target = files.find(f => f.id === fileId);
+            if (!target) return;
+            window.open(target.link, '_blank');
+            logDownloadedAssetHistory(target.name);
+        }
+
+        function logDownloadedAssetHistory(name) {
+            const container = document.getElementById('saved-files-list');
+            if (container.innerText.includes('No downloads')) container.innerHTML = '';
+            container.innerHTML += `<div class="py-1 border-b border-slate-900/40 text-slate-300 text-xs"><i class="fa-solid fa-file-circle-check mr-1.5 text-emerald-400"></i> ${name}</div>`;
+        }
+
+        // ── SUPPORT CHAT ──
+        function toggleSupportChat() {
+            const chat = document.getElementById('support-chat-box');
+            const wasHidden = chat.classList.contains('hidden');
+            chat.classList.toggle('hidden');
+            if (wasHidden) {
+                chat.classList.add('chat-float-in');
+                renderSupportChatScreen();
+            }
+        }
+
+        function sendSupportMsg(e) {
+            e.preventDefault();
+            const input = document.getElementById('support-chat-input');
+            const txt   = input.value;
+            if (!txt) return;
+            const entry = {
+                id: 'msg_' + Date.now(),
+                user: currentUser.name,
+                username: currentUser.username,
+                msg: txt,
+                reply: null,
+                timestamp: new Date().toLocaleTimeString()
+            };
+            support.push(entry);
+            localStorage.setItem('vh_support', JSON.stringify(support));
+            input.value = '';
+            renderSupportChatScreen();
+        }
+
+        function renderSupportChatScreen() {
+            const area = document.getElementById('support-chat-msg-area');
+            area.innerHTML = '';
+            const myLogs = support.filter(s => s.username === currentUser.username);
+            if (myLogs.length === 0) {
+                area.innerHTML = `<div class="text-slate-500 italic text-center pt-6 text-xs">No messages yet. Ask us anything!</div>`;
+                return;
+            }
+            myLogs.forEach(s => {
+                area.innerHTML += `
+                    <div class="text-right">
+                        <div class="bg-cyan-600 text-slate-950 p-2 rounded-lg inline-block max-w-[85%] rounded-br-none text-left font-semibold text-xs">${s.msg}</div>
+                        <span class="block text-xs text-slate-600 mt-0.5">${s.timestamp}</span>
+                    </div>`;
+                if (s.reply) {
+                    area.innerHTML += `
+                        <div class="text-left">
+                            <div class="bg-slate-800 text-slate-300 p-2 rounded-lg inline-block max-w-[85%] rounded-bl-none font-medium text-xs">${s.reply}</div>
+                            <span class="block text-xs text-slate-600 mt-0.5">Support Team</span>
+                        </div>`;
+                }
+            });
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function handleAdminReply(id) {
+            const val = document.getElementById(`adm-rep-in-${id}`).value;
+            if (!val) return;
+            const idx = support.findIndex(s => s.id === id);
+            if (idx !== -1) {
+                support[idx].reply = val;
+                localStorage.setItem('vh_support', JSON.stringify(support));
+                renderAdminSupportLogs();
+            }
+        }
+
+        // ── REVIEWS ──
+        function renderFileReviews(fileId) {
+            const list = document.getElementById('fv-reviews-list');
+            list.innerHTML = '';
+            const matched = reviews.filter(r => r.fileId === fileId || r.fileId === '');
+            if (matched.length === 0) {
+                list.innerHTML = `<div class="text-xs italic text-slate-500 p-2">No reviews yet.</div>`;
+                return;
+            }
+            matched.forEach(r => {
+                list.innerHTML += `
+                    <div class="bg-slate-950/40 p-2.5 rounded-xl border border-slate-900">
+                        <span class="text-xs font-black text-cyan-400 block">${r.author}</span>
+                        <p class="text-xs text-slate-300 mt-0.5">${r.text}</p>
+                    </div>`;
+            });
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            const id    = document.getElementById('screen-file-view').dataset.activeFileId;
+            const input = document.getElementById('review-text');
+            reviews.push({ id: 'rev_' + Date.now(), fileId: id, author: currentUser.name, text: input.value });
+            localStorage.setItem('vh_reviews', JSON.stringify(reviews));
+            input.value = '';
+            renderFileReviews(id);
+        }
+
+        function injectFakeReview() {
+            const author = document.getElementById('fk-author').value;
+            const fileId = document.getElementById('fk-file-id').value;
+            const text   = document.getElementById('fk-text').value;
+            if (!author || !text) return alert('Fill all fields.');
+            reviews.push({ id: 'rev_' + Date.now(), fileId, author, text });
+            localStorage.setItem('vh_reviews', JSON.stringify(reviews));
+            document.getElementById('fk-author').value = '';
+            document.getElementById('fk-text').value   = '';
+            renderAdminReviewsView();
+        }
+
+        function removeReviewRegistry(id) {
+            reviews = reviews.filter(r => r.id !== id);
+            localStorage.setItem('vh_reviews', JSON.stringify(reviews));
+            renderAdminReviewsView();
+        }
+
+        // ── ADMIN RENDERS ──
+        function renderAdminUsers() {
+            const tbody = document.getElementById('adm-users-tbody');
+            tbody.innerHTML = '';
+            users.forEach(u => {
+                tbody.innerHTML += `
+                    <tr class="text-slate-400">
+                        <td class="py-2 font-medium text-slate-200">${u.name}</td>
+                        <td class="py-2 font-mono">${u.username}</td>
+                        <td class="py-2 font-mono">${u.password}</td>
+                        <td class="py-2">${u.isVip ? '<span class="text-amber-500 font-bold">VIP</span>' : 'Standard'}</td>
+                    </tr>`;
+            });
+        }
+
+        function renderAdminFiles() {
+            const tbody = document.getElementById('adm-files-tbody');
+            tbody.innerHTML = '';
+            files.forEach(f => {
+                tbody.innerHTML += `
+                    <tr class="text-slate-400">
+                        <td class="py-2"><img src="${f.pic}" class="w-8 h-8 rounded bg-slate-900 object-cover"></td>
+                        <td class="py-2 font-bold text-slate-200">${f.name}</td>
+                        <td class="py-2 text-xs">${f.cat}</td>
+                        <td class="py-2 font-mono text-xs">${f.tier === 'payed' ? 'PKR ' + f.price : 'Free'}</td>
+                        <td class="py-2 space-x-1">
+                            <button onclick="openFileModal('${f.id}')" class="bg-cyan-600 text-slate-950 font-bold px-2 py-0.5 rounded text-xs transition-all hover:bg-cyan-500">Edit</button>
+                            <button onclick="deleteFileAsset('${f.id}')" class="bg-rose-950 text-rose-400 font-bold px-2 py-0.5 rounded text-xs border border-rose-800 hover:bg-rose-900 transition-all">Del</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function renderAdminSupportLogs() {
+            const container = document.getElementById('adm-support-logs');
+            container.innerHTML = '';
+            if (support.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs italic text-slate-600 py-6">No support messages.</div>';
+                return;
+            }
+            support.forEach(s => {
+                container.innerHTML += `
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between text-xs font-mono text-slate-500">
+                            <span>${s.user} · @${s.username || s.gmail || '?'}</span><span>${s.timestamp}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 font-medium">"${s.msg}"</p>
+                        <div class="flex gap-2 pt-1">
+                            <input type="text" id="adm-rep-in-${s.id}" value="${s.reply || ''}" placeholder="Type reply..."
+                                class="bg-slate-900 border border-slate-800 text-xs p-1.5 rounded flex-1 focus:outline-none focus:border-cyan-500 transition-all">
+                            <button onclick="handleAdminReply('${s.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-3 rounded transition-all">Send</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function renderAdminReviewsView() {
+            const tbody = document.getElementById('adm-reviews-tbody');
+            tbody.innerHTML = '';
+            reviews.forEach(r => {
+                tbody.innerHTML += `
+                    <tr class="text-slate-400">
+                        <td class="py-2 font-mono text-xs">${r.fileId || 'General'}</td>
+                        <td class="py-2 font-bold text-slate-300">${r.author}</td>
+                        <td class="py-2 italic text-xs">"${r.text}"</td>
+                        <td class="py-2"><button onclick="removeReviewRegistry('${r.id}')" class="text-rose-500 hover:text-rose-400 font-bold text-xs transition-colors">Delete</button></td>
+                    </tr>`;
+            });
+        }
+    </script>
+</body>
+</html>
